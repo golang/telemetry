@@ -496,3 +496,43 @@ issue: https://github.com/golang/go/issues/81409
 program: golang.org/x/pkgsite/cmd/internal/pkgsite-cli
 module: golang.org/x/pkgsite
 version: v0.1.0
+---
+counter: gopls/subcommand:{
+	api-json,
+	call_hierarchy,
+	check,
+	codeaction,
+	codelens,
+	definition,
+	execute,
+	folding_ranges,
+	format,
+	help,
+	highlight,
+	implementation,
+	imports,
+	inspect,
+	licenses,
+	links,
+	mcp,
+	move_decl,
+	prepare_rename,
+	references,
+	remote-debug,
+	remote-sessions,
+	rename,
+	semtok,
+	signature,
+	stats,
+	symbols,
+	version,
+	vulncheck,
+	workspace_symbol
+}
+title: Gopls CLI Subcommand Usage
+description: measure usage distribution of gopls CLI subcommands.
+type: partition
+issue: https://go.dev/issue/83249
+program: golang.org/x/tools/gopls
+module: golang.org/x/tools/gopls
+version: v0.25.0
