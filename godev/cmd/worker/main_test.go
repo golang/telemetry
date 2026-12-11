@@ -5,12 +5,15 @@
 package main
 
 import (
+	"encoding/json"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"golang.org/x/mod/semver"
+	"golang.org/x/telemetry/godev/internal/storage"
 	"golang.org/x/telemetry/internal/config"
 	"golang.org/x/telemetry/internal/telemetry"
 )
@@ -828,5 +831,52 @@ func TestParseDateRange(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestReadMergedReports(t *testing.T) {
+	ctx := t.Context()
+	merge, err := storage.NewFSBucket(ctx, t.TempDir(), "merge")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []telemetry.Report{
+		{
+			Week: "2026-06-20",
+			X:    0.1,
+			Programs: []*telemetry.ProgramReport{
+				{
+					Program: "cmd/go",
+					Stacks: map[string]int64{
+						"crash/crash\n" + strings.Repeat("a", 70*1024): 1,
+					},
+				},
+			},
+		},
+		{
+			Week: "2026-06-20",
+			X:    0.2,
+		},
+	}
+	w, err := merge.Object("2026-06-20.json").NewWriter(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	enc := json.NewEncoder(w)
+	for _, r := range want {
+		if err := enc.Encode(r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := readMergedReports(ctx, "2026-06-20.json", &storage.API{Merge: merge})
+	if err != nil {
+		t.Fatalf("readMergedReports: %v", err)
+	}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("readMergedReports mismatch (-want +got):\n%s", diff)
 	}
 }
